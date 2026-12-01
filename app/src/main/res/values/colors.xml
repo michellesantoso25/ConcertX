@@ -2,4 +2,42 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand: ungu (primary) -->
+    <color name="cx_purple">#FFC2A6FF</color>
+    <color name="cx_purple_light">#FFD3BEFF</color>
+    <color name="cx_purple_dark">#FF201333</color>
+    <color name="cx_purple_container">#26C2A6FF</color>
+
+    <!-- Brand: hijau lime (accent / tombol utama / harga) -->
+    <color name="cx_lime">#FFD5FC74</color>
+    <color name="cx_lime_hover">#FFE1FF9E</color>
+    <color name="cx_on_lime">#FF18220B</color>
+
+    <!-- Background dan surface (dark) -->
+    <color name="cx_background">#FF17161E</color>
+    <color name="cx_background_outer">#FF0C0C10</color>
+    <color name="cx_surface">#FF211F29</color>
+    <color name="cx_surface_variant">#FF24212E</color>
+    <color name="cx_input_bg">#FF22212A</color>
+    <color name="cx_dialog_bg">#FF24232C</color>
+    <color name="cx_nav_bg">#FF1C1B24</color>
+    <color name="cx_toast_bg">#FF352B46</color>
+
+    <!-- Teks dan garis -->
+    <color name="cx_text_primary">#FFFFFFFF</color>
+    <color name="cx_text_secondary">#FFCAD5E2</color>
+    <color name="cx_outline">#1AFFFFFF</color>
+    <color name="cx_outline_strong">#26FFFFFF</color>
+
+    <!-- State -->
+    <color name="cx_disabled_bg">#FF3B3B42</color>
+    <color name="cx_disabled_text">#FFCAD5E2</color>
+    <color name="cx_error">#FFFFA2A2</color>
+    <color name="cx_dot_inactive">#FF65616E</color>
+
+    <!-- Warna aksen per konser (dipakai di placeholder poster) -->
+    <color name="cx_concert_lany">#FFB8A2FF</color>
+    <color name="cx_concert_niki">#FFF5B9A0</color>
+    <color name="cx_concert_tulus">#FFAAD8D0</color>
 </resources>

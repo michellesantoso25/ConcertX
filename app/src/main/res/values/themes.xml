@@ -1,9 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.ConcertX" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <!-- Desain ConcertX hanya dark mode, jadi parent-nya Dark (bukan DayNight) -->
+    <style name="Base.Theme.ConcertX" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/cx_purple</item>
+        <item name="colorOnPrimary">@color/cx_purple_dark</item>
+        <item name="colorPrimaryContainer">@color/cx_purple_container</item>
+        <item name="colorOnPrimaryContainer">@color/cx_purple_light</item>
+
+        <item name="colorSecondary">@color/cx_lime</item>
+        <item name="colorOnSecondary">@color/cx_on_lime</item>
+
+        <item name="android:colorBackground">@color/cx_background</item>
+        <item name="colorSurface">@color/cx_surface</item>
+        <item name="colorOnSurface">@color/cx_text_primary</item>
+        <item name="colorSurfaceVariant">@color/cx_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/cx_text_secondary</item>
+        <item name="colorOutline">@color/cx_outline_strong</item>
+
+        <item name="colorError">@color/cx_error</item>
+
+        <item name="android:statusBarColor">@color/cx_background</item>
+        <item name="android:navigationBarColor">@color/cx_nav_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/cx_text_primary</item>
+        <item name="android:textColorSecondary">@color/cx_text_secondary</item>
+        <item name="android:textColorHint">@color/cx_text_secondary</item>
+
+        <item name="materialButtonStyle">@style/Widget.ConcertX.Button</item>
     </style>
 
     <style name="Theme.ConcertX" parent="Base.Theme.ConcertX" />
+
+    <!-- Tombol utama: lime, teks gelap, sudut membulat. Abu-abu saat disabled. -->
+    <style name="Widget.ConcertX.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/cx_button_bg</item>
+        <item name="android:textColor">@color/cx_button_text</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <!-- Tombol outline merah (Delete / Logout) -->
+    <style name="Widget.ConcertX.Button.Danger" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/cx_error</item>
+        <item name="android:textColor">@color/cx_error</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
 </resources>

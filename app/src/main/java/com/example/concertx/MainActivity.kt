@@ -16,5 +16,15 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        val dbHelper = DatabaseHelper(this)
+        val db = dbHelper.getDatabase()
+        val cursor = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null)
+        val tables = mutableListOf<String>()
+        while (cursor.moveToNext()) {
+            tables.add(cursor.getString(0))
+        }
+        cursor.close()
+        android.util.Log.d("CEK_DB", "Daftar tabel di ConcertX.db: $tables")
+        // db.close()
     }
 }
