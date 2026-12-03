@@ -5,6 +5,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.concertx.data.DatabaseHelper
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,15 +17,5 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        val dbHelper = DatabaseHelper(this)
-        val db = dbHelper.getDatabase()
-        val cursor = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null)
-        val tables = mutableListOf<String>()
-        while (cursor.moveToNext()) {
-            tables.add(cursor.getString(0))
-        }
-        cursor.close()
-        android.util.Log.d("CEK_DB", "Daftar tabel di ConcertX.db: $tables")
-        // db.close()
     }
 }
