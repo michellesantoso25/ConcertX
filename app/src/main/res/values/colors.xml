@@ -4,15 +4,15 @@
     <color name="white">#FFFFFFFF</color>
 
     <!-- Brand: ungu (primary) -->
-    <color name="cx_purple">#FFC2A6FF</color>
-    <color name="cx_purple_light">#FFD3BEFF</color>
+    <color name="cx_purple">#FFD2C1FF</color>
+    <color name="cx_purple_light">#FFE6DCFF</color>
     <color name="cx_purple_dark">#FF201333</color>
-    <color name="cx_purple_container">#26C2A6FF</color>
+    <color name="cx_purple_container">#26D2C1FF</color>
 
-    <!-- Brand: hijau lime (accent / tombol utama / harga) -->
-    <color name="cx_lime">#FFD5FC74</color>
-    <color name="cx_lime_hover">#FFE1FF9E</color>
-    <color name="cx_on_lime">#FF18220B</color>
+    <!-- Brand: biru (accent / tombol utama / harga) -->
+    <color name="cx_blue">#FF9CD6FF</color>
+    <color name="cx_blue_hover">#FFBEE5FF</color>
+    <color name="cx_on_blue">#FF0A1E2E</color>
 
     <!-- Background dan surface (dark) -->
     <color name="cx_background">#FF17161E</color>
@@ -27,6 +27,7 @@
     <!-- Teks dan garis -->
     <color name="cx_text_primary">#FFFFFFFF</color>
     <color name="cx_text_secondary">#FFCAD5E2</color>
+    <color name="cx_text_muted">#FF9C9AAB</color>
     <color name="cx_outline">#1AFFFFFF</color>
     <color name="cx_outline_strong">#26FFFFFF</color>
 

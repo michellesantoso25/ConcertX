@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Top bar: tombol back + wordmark -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_circle"
+                android:clickable="true"
+                android:contentDescription="@string/back"
+                android:focusable="true"
+                android:padding="12dp"
+                android:src="@drawable/ic_arrow_back" />
+
+            <!-- Logo tile -->
+            <ImageView
+                android:layout_width="35dp"
+                android:layout_height="35dp"
+                android:layout_marginStart="30dp"
+                android:background="@drawable/bg_logo_tile"
+                android:contentDescription="@null"
+                android:padding="3dp"
+                android:src="@drawable/ic_logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="@string/app_wordmark"
+                android:textColor="@color/cx_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Eyebrow -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.12"
+            android:text="@string/register_eyebrow"
+            android:textColor="@color/cx_blue"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/register_title"
+            android:textColor="@color/cx_text_primary"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/register_subtitle"
+            android:textColor="@color/cx_text_secondary"
+            android:textSize="14sp" />
+
+        <!-- Username -->
+        <TextView
+            style="@style/Widget.ConcertX.FieldLabel"
+            android:text="@string/label_username" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            style="@style/Widget.ConcertX.Input"
+            android:hint="@string/hint_username"
+            android:imeOptions="actionNext"
+            android:inputType="textNoSuggestions" />
+
+        <!-- Email -->
+        <TextView
+            style="@style/Widget.ConcertX.FieldLabel"
+            android:text="@string/label_email" />
+
+        <EditText
+            android:id="@+id/etEmail"
+            style="@style/Widget.ConcertX.Input"
+            android:hint="@string/hint_email"
+            android:imeOptions="actionNext"
+            android:inputType="textEmailAddress" />
+
+        <!-- Password -->
+        <TextView
+            style="@style/Widget.ConcertX.FieldLabel"
+            android:text="@string/label_password" />
+
+        <EditText
+            android:id="@+id/etPassword"
+            style="@style/Widget.ConcertX.Input"
+            android:hint="@string/hint_password"
+            android:imeOptions="actionNext"
+            android:inputType="textPassword" />
+
+        <!-- Phone -->
+        <TextView
+            style="@style/Widget.ConcertX.FieldLabel"
+            android:text="@string/label_phone" />
+
+        <EditText
+            android:id="@+id/etPhone"
+            style="@style/Widget.ConcertX.Input"
+            android:hint="@string/hint_phone"
+            android:imeOptions="actionDone"
+            android:inputType="phone"
+            android:maxLength="13" />
+
+        <!-- Style tombol (warna, sudut, disabled) datang dari materialButtonStyle di tema -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRegister"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/register"
+            android:textSize="18sp"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="textEnd"
+            app:iconPadding="8dp"
+            app:iconTint="@color/cx_button_text" />
+
+        <!-- "Already have an account? Login" -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/have_account"
+                android:textColor="@color/cx_text_muted"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:text="@string/login"
+                android:textColor="@color/cx_blue"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

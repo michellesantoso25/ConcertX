@@ -1,3 +1,40 @@
 <resources>
     <string name="app_name">ConcertX</string>
+    <string name="home_placeholder">Home</string>
+
+    <!-- login page -->
+    <string name="login_title">ConcertX</string>
+    <string name="login_subtitle">Login to continue</string>
+    <string name="login">Login</string>
+    <string name="to_register">Don\'t have an account? Register</string>
+
+    <!-- register page -->
+    <string name="register_title">Join the\nFront Row.</string>
+    <string name="register_subtitle">A few details. A whole world of live music.</string>
+    <string name="hint_username">Your username</string>
+    <string name="hint_password">Your password</string>
+    <string name="hint_email">Your email</string>
+    <string name="hint_phone">Your phone number</string>
+    <string name="label_username">Username</string>
+    <string name="label_password">Password</string>
+    <string name="label_email">Email</string>
+    <string name="label_phone">Phone number</string>
+    <string name="register">Create Account</string>
+    <string name="verify">Verify</string>
+    <string name="back">Back</string>
+    <string name="app_wordmark">concertx.</string>
+    <string name="register_eyebrow">YOUR PASS TO THE GOOD STUFF</string>
+    <string name="have_account">Already have an account?</string>
+    <string name="register_success">Registration successful, please login</string>
+
+    <!-- error message -->
+    <string name="error_username_empty">Username must be filled</string>
+    <string name="error_password_empty">Password must be filled</string>
+    <string name="error_invalid_login">Invalid username or password</string>
+    <string name="error_all_fields">All fields must be filled</string>
+    <string name="error_username_taken">Username is already registered</string>
+    <string name="error_password_short">Password must be at least 5 characters</string>
+    <string name="error_email">Invalid email format</string>
+    <string name="error_phone">Phone number must be 10-13 digits</string>
+    <string name="error_register_failed">Registration failed</string>
 </resources>
