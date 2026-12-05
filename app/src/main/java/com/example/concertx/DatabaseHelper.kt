@@ -26,7 +26,7 @@ class DatabaseHelper(private val context: Context) :
         onCreate(db)
     }
 
-    // Return rowId user baru, atau -1 kalau gagal (misalnya username sudah ada)
+    // REGISTER: Return rowId user baru, atau -1 kalau gagal (misalnya username sudah ada)
     fun insertUser(username: String, password: String, email: String, phone: String): Long {
         val values = ContentValues().apply {
             put("Username", username)
@@ -44,7 +44,7 @@ class DatabaseHelper(private val context: Context) :
         ).use { return it.moveToFirst() }
     }
 
-    // Return User kalau username dan password cocok, null kalau tidak
+    // LOGIN: Return User kalau username dan password cocok, null kalau tidak
     fun login(username: String, password: String): User? {
         readableDatabase.rawQuery(
             "SELECT UserID, Username, Email, PhoneNumber, Password FROM Users WHERE Username = ?",
@@ -61,6 +61,15 @@ class DatabaseHelper(private val context: Context) :
                 )
             else null
         }
+    }
+
+    // OTP: ambil phonenumber dari database untuk mengirim otp
+    fun getPhone(userId: Int): String {
+        val cursor = readableDatabase.rawQuery(
+            "SELECT PhoneNumber FROM Users WHERE UserID = ?",
+            arrayOf(userId.toString())
+        )
+        return cursor.use { if (it.moveToFirst()) it.getString(0) else "" }
     }
 
     private fun executeSqlFromAssets(db: SQLiteDatabase, fileName: String) {

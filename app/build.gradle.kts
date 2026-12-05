@@ -1,5 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) {
+        load(localFile.inputStream())
+    }
 }
 
 android {
@@ -16,6 +25,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "API_KEY_SID", "\"${localProperties.getProperty("TWILIO_API_KEY_SID", "")}\"")
+        buildConfigField("String", "API_KEY_SECRET", "\"${localProperties.getProperty("TWILIO_API_KEY_SECRET", "")}\"")
+        buildConfigField("String", "VERIFY_SERVICE_SID", "\"${localProperties.getProperty("TWILIO_VERIFY_SERVICE_SID", "")}\"")
     }
 
     buildTypes {
@@ -31,6 +43,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 

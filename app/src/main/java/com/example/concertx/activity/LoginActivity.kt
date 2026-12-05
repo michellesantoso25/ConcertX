@@ -45,8 +45,11 @@ class LoginActivity : AppCompatActivity() {
 
         if (error != null) return toast(error)
 
-        val intent = Intent(this, HomeActivity::class.java)
-        intent.putExtra("USERNAME", username)
+        val user = db.login(username, password) ?: return toast(R.string.error_invalid_login)
+
+        // Jika login berhasil, verifikasi OTP dulu. Session baru dimulai di sana
+        val intent = Intent(this, OtpActivity::class.java)
+        intent.putExtra(OtpActivity.EXTRA_USER_ID, user.userId)
         startActivity(intent)
 
         finish()
