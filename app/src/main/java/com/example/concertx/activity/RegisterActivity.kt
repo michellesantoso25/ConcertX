@@ -1,5 +1,6 @@
 package com.example.concertx.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -18,8 +19,6 @@ class RegisterActivity : AppCompatActivity() {
 
         db = DatabaseHelper(this)
 
-        // Warna dan bold kata "Login" sudah diatur di layout (TextView terpisah),
-        // jadi di sini cukup pasang klik.
         findViewById<android.view.View>(R.id.tvLogin).setOnClickListener { finish() }
         findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
 
@@ -29,41 +28,25 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun register() {
-        val username = findViewById<EditText>(R.id.etUsername)
-            .text.toString().trim()
-
-        val password = findViewById<EditText>(R.id.etPassword)
-            .text.toString()
-
-        val email = findViewById<EditText>(R.id.etEmail)
-            .text.toString().trim()
-
-        val phone = findViewById<EditText>(R.id.etPhone)
-            .text.toString().trim()
+        val username = findViewById<EditText>(R.id.etUsername).text.toString().trim()
+        val password = findViewById<EditText>(R.id.etPassword).text.toString()
+        val email = findViewById<EditText>(R.id.etEmail).text.toString().trim()
+        val phone = findViewById<EditText>(R.id.etPhone).text.toString().trim()
 
         val error = when {
-            username.isEmpty() || password.isEmpty() ||
-                    email.isEmpty() || phone.isEmpty() ->
-                R.string.error_all_fields
-
-            db.isUsernameTaken(username) ->
-                R.string.error_username_taken
-
-            password.length < 5 ->
-                R.string.error_password_short
-
-            !EMAIL_REGEX.matches(email) ->
-                R.string.error_email
-
-            !PHONE_REGEX.matches(phone) ->
-                R.string.error_phone
-
+            username.isEmpty() || password.isEmpty() || email.isEmpty()
+                    || phone.isEmpty() -> R.string.error_all_fields
+            db.isUsernameTaken(username) -> R.string.error_username_taken
+            password.length < 5 -> R.string.error_password_short
+            !EMAIL_REGEX.matches(email) -> R.string.error_email
+            !PHONE_REGEX.matches(phone) -> R.string.error_phone
             else -> null
         }
 
         if (error != null) return toast(error)
 
-        if (db.insertUser(username, password, email, phone) == -1L) {
+        val userId = db.insertUser(username, password, email, phone)
+        if (userId == -1L) {
             return toast(R.string.error_register_failed)
         }
 
@@ -72,10 +55,7 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private companion object {
-        val EMAIL_REGEX =
-            Regex("""^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$""")
-
-        val PHONE_REGEX =
-            Regex("^[0-9]{10,13}$")
+        val EMAIL_REGEX = Regex("""^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$""")
+        val PHONE_REGEX = Regex("^[0-9]{10,13}$")
     }
 }

@@ -1,21 +1,54 @@
 package com.example.concertx.activity
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.example.concertx.DatabaseHelper
 import com.example.concertx.R
+import com.example.concertx.setScreen
+import com.example.concertx.toast
 
 class LoginActivity : AppCompatActivity() {
+    private lateinit var db: DatabaseHelper
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_login)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        setScreen(R.layout.activity_login)
+
+        db = DatabaseHelper(this)
+
+        findViewById<View>(R.id.tvRegister).setOnClickListener {
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
+
+        findViewById<Button>(R.id.btnLogin).setOnClickListener {
+            login()
+        }
+    }
+
+    private fun login() {
+        val username = findViewById<EditText>(R.id.etUsername).text.toString().trim()
+        val password = findViewById<EditText>(R.id.etPassword).text.toString()
+
+        val error = when {
+            username.isEmpty() -> R.string.error_username_empty
+            password.isEmpty() -> R.string.error_password_empty
+
+            // TODO: panggil fungsi di DatabaseHelper
+            db.login(username, password) == null -> R.string.error_invalid_login
+
+            else -> null
+        }
+
+        if (error != null) return toast(error)
+
+        val intent = Intent(this, HomeActivity::class.java)
+        intent.putExtra("USERNAME", username)
+        startActivity(intent)
+
+        finish()
     }
 }

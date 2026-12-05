@@ -3,10 +3,10 @@
     <string name="home_placeholder">Home</string>
 
     <!-- login page -->
-    <string name="login_title">ConcertX</string>
-    <string name="login_subtitle">Login to continue</string>
+    <string name="login_title">Welcome Backstage!</string>
+    <string name="login_subtitle">Your next unforgettable night starts here.</string>
     <string name="login">Login</string>
-    <string name="to_register">Don\'t have an account? Register</string>
+    <string name="no_account">Don\'t have an account?</string>
 
     <!-- register page -->
     <string name="register_title">Join the\nFront Row.</string>
@@ -19,7 +19,7 @@
     <string name="label_password">Password</string>
     <string name="label_email">Email</string>
     <string name="label_phone">Phone number</string>
-    <string name="register">Create Account</string>
+    <string name="register">Register</string>
     <string name="verify">Verify</string>
     <string name="back">Back</string>
     <string name="app_wordmark">concertx.</string>
