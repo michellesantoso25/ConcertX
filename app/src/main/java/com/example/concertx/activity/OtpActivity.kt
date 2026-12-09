@@ -3,11 +3,15 @@ package com.example.concertx.activity
 import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.Manifest
+import android.content.pm.PackageManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import com.example.concertx.DatabaseHelper
 import com.example.concertx.R
 import com.example.concertx.SessionManager
@@ -22,10 +26,19 @@ class OtpActivity : AppCompatActivity() {
 
     private var phone = ""
     private var isSending = false
-    private var isVerifying = false
     private var resendCount = 0
     private var otpSentTimestamp: Long = 0L
+    private var otpCode = ""
     private var countDownTimer: CountDownTimer? = null
+    private var pendingResend = false
+    private val smsPermissionRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) dispatchOtp(pendingResend)
+        else {
+            isSending = false
+            tvResend.isEnabled = true
+            toast(R.string.error_sms_permission)
+        }
+    }
 
     companion object {
         const val EXTRA_USER_ID = "userId"
@@ -42,6 +55,7 @@ class OtpActivity : AppCompatActivity() {
         btnVerify = findViewById(R.id.btnVerify)
         tvResend = findViewById(R.id.tvResend)
         tvOtpSubtitle = findViewById(R.id.tvOtpSubtitle)
+        findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
 
         val db = DatabaseHelper(this)
         val userId = intent.getIntExtra(EXTRA_USER_ID, -1)
@@ -89,29 +103,38 @@ class OtpActivity : AppCompatActivity() {
 
         isSending = true
         tvResend.isEnabled = false
+        pendingResend = isResend
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+            smsPermissionRequest.launch(Manifest.permission.SEND_SMS)
+            return
+        }
+        dispatchOtp(isResend)
+    }
 
-        SmsSender.sendOtpSms(phone) { success, error ->
+    private fun dispatchOtp(isResend: Boolean) {
+        if (isResend && resendCount >= MAX_RESEND) {
             isSending = false
-
-            if (success) {
-                otpSentTimestamp = System.currentTimeMillis() //Catat waktu OTP terkirim
-
-                if (isResend) resendCount++
-
-                toast(R.string.otp_sent)
-                startCooldownTimer()
-            } else {
-                tvResend.isEnabled = resendCount < MAX_RESEND
-
-                android.util.Log.e("OTP", "Send OTP failed: $error")
-                toast(R.string.error_sms_failed)
-            }
+            tvResend.isEnabled = false
+            return
+        }
+        if (isResend) resendCount++
+        try {
+            otpCode = SmsSender.generateOtp()
+            SmsSender.sendOtpSms(this, phone, otpCode)
+            otpSentTimestamp = System.currentTimeMillis()
+            isSending = false
+            toast(R.string.otp_sent)
+            startCooldownTimer()
+        } catch (error: Exception) {
+            isSending = false
+            tvResend.isEnabled = resendCount < MAX_RESEND
+            if (resendCount >= MAX_RESEND) tvResend.text = getString(R.string.resend_exhausted)
+            android.util.Log.e("OTP", "Send OTP failed", error)
+            toast(R.string.error_sms_failed)
         }
     }
 
     private fun verifyOtp() {
-        if (isVerifying) return
-
         val code = etOtp.text.toString().trim()
 
         if (code.isEmpty()) {
@@ -125,37 +148,19 @@ class OtpActivity : AppCompatActivity() {
             return
         }
 
-        isVerifying = true
-        btnVerify.isEnabled = false
-
-        SmsSender.verifyOtp(phone, code) { success, error ->
-            isVerifying = false
-            btnVerify.isEnabled = true
-
-            if (success) {
-                val userId = intent.getIntExtra(EXTRA_USER_ID, -1)
-
-                if (userId == -1) {
-                    toast(R.string.error_user_not_found)
-                    return@verifyOtp
-                }
-                SessionManager(this).saveSession(userId)
-
-                toast(R.string.otp_verified)
-
-                val homeIntent = Intent(this, HomeActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                            Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-
-                startActivity(homeIntent)
-                finish()
-
-            } else {
-                android.util.Log.e("OTP", "Verification failed: $error")
-                toast(R.string.error_otp_invalid)
-            }
+        if (!SmsSender.verifyOtp(otpCode, code)) {
+            toast(R.string.error_otp_invalid)
+            return
         }
+        val userId = intent.getIntExtra(EXTRA_USER_ID, -1)
+        if (userId == -1) { toast(R.string.error_user_not_found); return }
+        SessionManager(this).saveSession(userId)
+        toast(R.string.otp_verified)
+        val homeIntent = Intent(this, HomeActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(homeIntent)
+        finish()
     }
 
     private fun startCooldownTimer() {

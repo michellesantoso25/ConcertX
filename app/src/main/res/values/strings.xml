@@ -2,6 +2,45 @@
     <string name="app_name">ConcertX</string>
     <string name="home_placeholder">Home</string>
     <string name="app_wordmark">concertx.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Tickets</string>
+    <string name="nav_profile">Profile</string>
+    <string name="home_eyebrow">YOUR NEXT LIVE MOMENT</string>
+    <string name="home_title">Find your concert.</string>
+    <string name="search_concerts">Search concerts</string>
+    <string name="concerts_loading">Loading concerts…</string>
+    <string name="concerts_count">%1$d concerts to discover</string>
+    <string name="concerts_empty">No concerts available right now. Pull in again later.</string>
+    <string name="concert_poster">Concert poster</string>
+    <string name="transaction_title">Your tickets</string>
+    <string name="transactions_empty">No tickets yet. Your next live night starts here.</string>
+    <string name="ticket_quantity">Ticket quantity</string>
+    <string name="update">Update</string>
+    <string name="delete">Delete</string>
+    <string name="transaction_updated">Ticket quantity updated</string>
+    <string name="confirm_delete_ticket">Remove this ticket transaction?</string>
+    <string name="profile_title">Your profile</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_phone">Phone number</string>
+    <string name="logout">Log out</string>
+    <string name="confirm_logout">Are you sure you want to log out?</string>
+    <string name="logout_confirm_title">Log out?</string>
+    <string name="cancel">Cancel</string>
+    <string name="search_title">Search concerts</string>
+    <string name="search_hint">Search by title, artist, or city</string>
+    <string name="search_empty">No concerts found</string>
+    <string name="error_quantity_invalid">Enter a quantity greater than zero</string>
+    <string name="detail_artist_label">LIVE PERFORMANCE</string>
+    <string name="detail_venue_format">%1$s, %2$s</string>
+    <string name="detail_date_format">%1$s</string>
+    <string name="detail_price_format">Rp %1$s</string>
+    <string name="stock_available">%1$d tickets available</string>
+    <string name="venue_location">Venue location</string>
+    <string name="ticket_quantity_hint">Enter ticket quantity</string>
+    <string name="buy_tickets">Buy tickets</string>
+    <string name="purchase_success">Tickets purchased successfully</string>
+    <string name="error_quantity_exceeds_stock">Quantity exceeds available tickets</string>
+    <string name="error_purchase_failed">Could not complete ticket purchase</string>
 
     <!-- login page -->
     <string name="login_title">Welcome Backstage!</string>
@@ -52,6 +91,8 @@
     <string name="error_otp_expired">OTP code has expired, please resend</string>
     <string name="otp_verified">Phone number verified successfully</string>
     <string name="error_sms_failed">Failed to send SMS</string>
+    <string name="error_sms_permission">Allow SMS permission to receive a verification code.</string>
+    <string name="sms_otp_message">Your ConcertX verification code is %1$s</string>
     <string name="error_user_not_found">User information not found</string>
 
 </resources>

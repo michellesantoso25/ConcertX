@@ -23,11 +23,9 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "API_KEY_SID", "\"${localProperties.getProperty("TWILIO_API_KEY_SID", "")}\"")
-        buildConfigField("String", "API_KEY_SECRET", "\"${localProperties.getProperty("TWILIO_API_KEY_SECRET", "")}\"")
-        buildConfigField("String", "VERIFY_SERVICE_SID", "\"${localProperties.getProperty("TWILIO_VERIFY_SERVICE_SID", "")}\"")
     }
 
     buildTypes {
@@ -52,6 +50,9 @@ dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.volley)
+    implementation(libs.play.services.maps)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
