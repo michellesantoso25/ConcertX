@@ -115,7 +115,7 @@ class DatabaseHelper(private val context: Context) :
 
     fun getConcerts(keyword: String = ""): List<Concert> {
         val result = mutableListOf<Concert>()
-        val query = "SELECT ConcertID, Title, Artist, Venue, City, Latitude, Longitude, Date, Price, Image, Description, Stock FROM Concerts WHERE (Title LIKE ? OR Artist LIKE ? OR City LIKE ?) AND Stock > 0 ORDER BY Date"
+        val query = "SELECT ConcertID, Title, Artist, Venue, City, Latitude, Longitude, Date, Price, Image, Description, Stock FROM Concerts WHERE (Title LIKE ? OR Artist LIKE ? OR City LIKE ?) ORDER BY Date"
         val term = "%$keyword%"
         readableDatabase.rawQuery(query, arrayOf(term, term, term)).use { c ->
             while (c.moveToNext()) result += Concert(c.getInt(0), c.getString(1), c.getString(2) ?: "", c.getString(3), c.getString(4), c.getDouble(5), c.getDouble(6), c.getString(7), c.getInt(8), c.getString(9) ?: "", c.getString(10) ?: "", c.getInt(11))

@@ -36,10 +36,11 @@ class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
         val concertId = intent.getIntExtra(EXTRA_CONCERT_ID, -1)
         concert = database.getConcertById(concertId) ?: run { finish(); return }
         setContentView(R.layout.activity_concert_detail)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) {
+            view, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
         }
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
         loadPoster(findViewById(R.id.ivDetailPoster), concert.image)
@@ -50,11 +51,14 @@ class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
         findViewById<TextView>(R.id.tvDetailPrice).text = getString(R.string.detail_price_format, NumberFormat.getNumberInstance(Locale.Builder().setLanguage("id").setRegion("ID").build()).format(concert.price))
         findViewById<TextView>(R.id.tvDetailStock).text = getString(R.string.stock_available, concert.stock)
         findViewById<TextView>(R.id.tvDetailDescription).text = concert.description
+
         mapView = findViewById(R.id.venueMap)
         mapView.onCreate(savedInstanceState)
         mapView.getMapAsync(this)
+
         quantity = findViewById(R.id.etTicketQuantity)
         buyButton = findViewById(R.id.btnBuyTicket)
+
         quantity.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -84,7 +88,7 @@ class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
             toast(R.string.error_quantity_exceeds_stock)
             return
         }
-        val userId = getSharedPreferences("session", MODE_PRIVATE).getInt("userId", -1)
+        val userId = com.example.concertx.SessionManager(this).userId
         if (userId < 0) { toast(R.string.error_user_not_found); finish(); return }
         if (!database.purchaseTickets(userId, concert.concertId, amount)) {
             Toast.makeText(this, R.string.error_purchase_failed, Toast.LENGTH_SHORT).show()
@@ -94,10 +98,25 @@ class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
         finish()
     }
 
-    override fun onResume() { super.onResume(); if (::mapView.isInitialized) mapView.onResume() }
-    override fun onPause() { if (::mapView.isInitialized) mapView.onPause(); super.onPause() }
-    override fun onDestroy() { if (::mapView.isInitialized) mapView.onDestroy(); super.onDestroy() }
-    override fun onLowMemory() { super.onLowMemory(); if (::mapView.isInitialized) mapView.onLowMemory() }
+    override fun onStart() {
+        super.onStart()
+        if (::mapView.isInitialized) mapView.onStart()
+    }
+    override fun onResume() {
+        super.onResume();
+        if (::mapView.isInitialized) mapView.onResume()
+    }
+    override fun onPause() {
+        if (::mapView.isInitialized) mapView.onPause();
+        super.onPause()
+    }
+    override fun onDestroy() {
+        if (::mapView.isInitialized) mapView.onDestroy();
+        super.onDestroy()
+    }
+    override fun onLowMemory() {
+        super.onLowMemory();
+        if (::mapView.isInitialized) mapView.onLowMemory() }
 
     private fun toast(message: Int) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 

@@ -44,8 +44,14 @@ class HomeActivity : AppCompatActivity() {
             insets
         }
         db = DatabaseHelper(this)
-        userId = getSharedPreferences("session", MODE_PRIVATE).getInt("userId", -1)
+        userId = SessionManager(this).userId
         user = db.getUser(userId)
+        if (user == null) { // session tidak valid -> kembali ke Login
+            SessionManager(this).clear()
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
         content = findViewById(R.id.homeContent)
         val navigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         navigation.setOnItemSelectedListener { item ->
@@ -212,11 +218,12 @@ class HomeActivity : AppCompatActivity() {
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.logout) { _, _ ->
                         SessionManager(this).clear()
-
-                        user = null
-                        userId = -1
-
-                        showProfile()
+                        // Navigate to Login Page
+                        val intent = Intent(this, LoginActivity::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        startActivity(intent)
+                        finish()
                     }
                     .show()
             }
