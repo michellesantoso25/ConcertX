@@ -30,6 +30,7 @@
     <string name="search_hint">Search by title, artist, or city</string>
     <string name="search_empty">No concerts found</string>
     <string name="error_quantity_invalid">Enter a quantity greater than zero</string>
+    <string name="error_quantity_required">Quantity must be filled</string>
     <string name="detail_artist_label">LIVE PERFORMANCE</string>
     <string name="detail_venue_format">%1$s, %2$s</string>
     <string name="detail_date_format">%1$s</string>

@@ -36,18 +36,8 @@ class LoginActivity : AppCompatActivity() {
         val username = findViewById<EditText>(R.id.etUsername).text.toString().trim()
         val password = findViewById<EditText>(R.id.etPassword).text.toString()
 
-        val error = when {
-            username.isEmpty() -> R.string.error_username_empty
-            password.isEmpty() -> R.string.error_password_empty
-
-            // TODO: panggil fungsi di DatabaseHelper
-            db.login(username, password) == null -> R.string.error_invalid_login
-
-            else -> null
-        }
-
-        if (error != null) return toast(error)
-
+        if (username.isEmpty()) return toast(R.string.error_username_empty)
+        if (password.isEmpty()) return toast(R.string.error_password_empty)
         val user = db.login(username, password) ?: return toast(R.string.error_invalid_login)
 
         if (user.username == DatabaseHelper.ADMIN_USERNAME) {

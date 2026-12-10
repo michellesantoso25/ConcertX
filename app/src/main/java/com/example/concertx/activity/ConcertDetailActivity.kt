@@ -59,7 +59,7 @@ class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val value = s?.toString()?.toIntOrNull()
-                buyButton.isEnabled = value != null && value > 0 && value <= concert.stock
+                buyButton.isEnabled = value != null && value > 0
             }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
@@ -77,11 +77,11 @@ class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
     private fun buyTickets() {
         val amount = quantity.text.toString().toIntOrNull()
         if (amount == null || amount <= 0) {
-            quantity.error = getString(R.string.error_quantity_invalid)
+            toast(R.string.error_quantity_invalid)
             return
         }
         if (amount > concert.stock) {
-            quantity.error = getString(R.string.error_quantity_exceeds_stock)
+            toast(R.string.error_quantity_exceeds_stock)
             return
         }
         val userId = getSharedPreferences("session", MODE_PRIVATE).getInt("userId", -1)

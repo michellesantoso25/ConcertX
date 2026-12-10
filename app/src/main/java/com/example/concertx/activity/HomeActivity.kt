@@ -144,14 +144,14 @@ class HomeActivity : AppCompatActivity() {
         val list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@HomeActivity); isNestedScrollingEnabled = false }
         list.adapter = TransactionAdapter(rows, { transaction, value, field ->
             val amount = value.toIntOrNull()
-            if (amount == null || amount <= 0) field.error =
-                getString(R.string.error_quantity_invalid)
-            else {
-                db.updateTransactionQuantity(
-                    transaction.transactionId,
-                    amount
-                ); Toast.makeText(this, R.string.transaction_updated, Toast.LENGTH_SHORT)
-                    .show(); showTransactions()
+            when {
+                value.isBlank() -> field.error = getString(R.string.error_quantity_required)
+                amount == null || amount <= 0 -> field.error = getString(R.string.error_quantity_invalid)
+                else -> {
+                    db.updateTransactionQuantity(transaction.transactionId, amount)
+                    Toast.makeText(this, R.string.transaction_updated, Toast.LENGTH_SHORT).show()
+                    showTransactions()
+                }
             }
         }, { transaction ->
             AlertDialog.Builder(this).setMessage(R.string.confirm_delete_ticket)

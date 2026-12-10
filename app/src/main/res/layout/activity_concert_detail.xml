@@ -31,12 +31,6 @@
                     android:contentDescription="@string/concert_poster"
                     android:scaleType="centerCrop" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="100dp"
-                    android:layout_gravity="bottom"
-                    android:background="@drawable/bg_hero_scrim" />
-
                 <ImageButton
                     android:id="@+id/btnBack"
                     android:layout_width="44dp"
