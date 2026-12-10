@@ -2,27 +2,40 @@ package com.example.concertx
 
 import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.telephony.SmsManager
 import androidx.core.content.ContextCompat
 import java.security.SecureRandom
 
-/** OTP delivery through Android SMS Manager, as required by the project brief. */
 object SmsSender {
     private val secureRandom = SecureRandom()
 
     fun generateOtp(): String = secureRandom.nextInt(1_000_000).toString().padStart(6, '0')
 
     fun sendOtpSms(context: Context, phone: String, code: String) {
-        check(ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        check(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) ==
+                    PackageManager.PERMISSION_GRANTED
+        ) {
             "SMS permission has not been granted"
         }
-        @Suppress("DEPRECATION")
-        SmsManager.getDefault().sendTextMessage(
+
+        // SmsManager.getDefault() deprecated sejak Android 12 (API 31): pakai system service
+        val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(SmsManager::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            SmsManager.getDefault()
+        }
+
+        smsManager.sendTextMessage(
             toE164(phone), null, context.getString(R.string.sms_otp_message, code), null, null
         )
     }
 
-    fun verifyOtp(expected: String, entered: String): Boolean = expected == entered
+    fun verifyOtp(expected: String, entered: String): Boolean =
+        expected.isNotEmpty() && expected == entered
 
     private fun toE164(phone: String): String {
         val cleaned = phone.replace(Regex("[^0-9+]"), "")

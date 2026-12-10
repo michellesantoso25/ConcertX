@@ -1,12 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/cx_surface" app:cardCornerRadius="18dp" app:strokeColor="@color/cx_outline" app:strokeWidth="1dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="132dp" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
-        <ImageView android:id="@+id/ivConcertPoster" android:layout_width="84dp" android:layout_height="112dp" android:background="@color/cx_concert_lany" android:contentDescription="@string/concert_poster" android:scaleType="centerCrop" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
-            <TextView android:id="@+id/tvConcertTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/cx_text_primary" android:textSize="17sp" android:textStyle="bold" />
-            <TextView android:id="@+id/tvConcertVenue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/cx_text_secondary" android:textSize="13sp" />
-            <TextView android:id="@+id/tvConcertCity" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/cx_text_muted" android:textSize="12sp" />
-            <TextView android:id="@+id/tvConcertDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/cx_blue" android:textSize="12sp" android:textStyle="bold" />
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/cx_surface"
+    app:cardCornerRadius="18dp"
+    app:strokeColor="@color/cx_outline"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="132dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/ivConcertPoster"
+            android:layout_width="84dp"
+            android:layout_height="112dp"
+            android:background="@color/cx_concert_lany"
+            android:contentDescription="@string/concert_poster"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvConcertTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/cx_text_primary"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvConcertVenue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/cx_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvConcertCity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/cx_text_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvConcertDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/cx_blue"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.concertx.DatabaseHelper
 import com.example.concertx.R
+import com.example.concertx.service.ConcertAdapter
 
 class SearchActivity : AppCompatActivity() {
     private lateinit var database: DatabaseHelper
@@ -33,7 +34,14 @@ class SearchActivity : AppCompatActivity() {
         root.addView(empty, LinearLayout.LayoutParams(-1, dp(54)))
         val list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@SearchActivity) }
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-        adapter = ConcertAdapter(database.getConcerts()) { concert -> startActivity(ConcertDetailActivity.createIntent(this, concert)) }
+        adapter = ConcertAdapter(database.getConcerts()) { concert ->
+            startActivity(
+                ConcertDetailActivity.createIntent(
+                    this,
+                    concert
+                )
+            )
+        }
         list.adapter = adapter
         updateResults("")
         queryField.addTextChangedListener(object : android.text.TextWatcher {

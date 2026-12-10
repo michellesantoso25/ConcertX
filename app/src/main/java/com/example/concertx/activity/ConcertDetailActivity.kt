@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.concertx.DatabaseHelper
 import com.example.concertx.R
 import com.example.concertx.data.Concert
+import com.example.concertx.service.loadPoster
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback

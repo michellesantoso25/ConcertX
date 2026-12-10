@@ -23,6 +23,8 @@ import com.example.concertx.R
 import com.example.concertx.SessionManager
 import com.example.concertx.data.Concert
 import com.example.concertx.data.User
+import com.example.concertx.service.ConcertAdapter
+import com.example.concertx.service.TransactionAdapter
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import org.json.JSONArray
 
@@ -35,7 +37,7 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_home)
+        setContentView(R.layout.navbar)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(bars.left, bars.top, bars.right, 0)
@@ -64,14 +66,20 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showHome() {
-        val view = layoutInflater.inflate(R.layout.section_home, content, false)
+        val view = layoutInflater.inflate(R.layout.activity_home, content, false)
         content.removeAllViews(); content.addView(view)
         val list = view.findViewById<RecyclerView>(R.id.rvConcerts)
         list.layoutManager = LinearLayoutManager(this)
-        concertAdapter = ConcertAdapter(db.getConcerts()) { concert -> startActivity(ConcertDetailActivity.createIntent(this, concert)) }
+        concertAdapter = ConcertAdapter(db.getConcerts()) { concert ->
+            startActivity(
+                ConcertDetailActivity.createIntent(
+                    this,
+                    concert
+                )
+            )
+        }
         list.adapter = concertAdapter
         updateConcertEmptyState(view)
-        view.findViewById<ImageButton>(R.id.btnHomeBack).setOnClickListener { finish() }
         view.findViewById<ImageButton>(R.id.btnSearch).setOnClickListener { startActivity(Intent(this, SearchActivity::class.java)) }
     }
 
@@ -136,36 +144,85 @@ class HomeActivity : AppCompatActivity() {
         val list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@HomeActivity); isNestedScrollingEnabled = false }
         list.adapter = TransactionAdapter(rows, { transaction, value, field ->
             val amount = value.toIntOrNull()
-            if (amount == null || amount <= 0) field.error = getString(R.string.error_quantity_invalid)
-            else { db.updateTransactionQuantity(transaction.transactionId, amount); Toast.makeText(this, R.string.transaction_updated, Toast.LENGTH_SHORT).show(); showTransactions() }
+            if (amount == null || amount <= 0) field.error =
+                getString(R.string.error_quantity_invalid)
+            else {
+                db.updateTransactionQuantity(
+                    transaction.transactionId,
+                    amount
+                ); Toast.makeText(this, R.string.transaction_updated, Toast.LENGTH_SHORT)
+                    .show(); showTransactions()
+            }
         }, { transaction ->
             AlertDialog.Builder(this).setMessage(R.string.confirm_delete_ticket)
-                .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.delete) { _, _ -> db.deleteTransaction(transaction.transactionId); showTransactions() }.show()
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete) { _, _ -> db.deleteTransaction(transaction.transactionId); showTransactions() }
+                .show()
         })
         root.addView(list, LinearLayout.LayoutParams(-1, -2))
     }
 
+
     private fun showProfile() {
-        val root = sectionRoot(R.string.profile_title)
+        val view = layoutInflater.inflate(
+            R.layout.activity_profile,
+            content,
+            false
+        )
+
+        content.removeAllViews()
+        content.addView(view)
+
         val currentUser = user ?: db.getUser(userId)
-        if (currentUser == null) { root.addView(label(getString(R.string.error_user_not_found), 15, R.color.cx_error)); return }
-        root.addView(label(currentUser.username, 24, R.color.cx_text_primary, true))
-        root.addView(label(getString(R.string.profile_email), 12, R.color.cx_text_muted).apply { setPadding(0, dp(24), 0, dp(4)) })
-        root.addView(label(currentUser.email, 16, R.color.cx_text_primary))
-        root.addView(label(getString(R.string.profile_phone), 12, R.color.cx_text_muted).apply { setPadding(0, dp(20), 0, dp(4)) })
-        root.addView(label(currentUser.phoneNumber, 16, R.color.cx_text_primary))
-        root.addView(Button(this).apply {
-            text = getString(R.string.logout)
-            setOnClickListener {
-                AlertDialog.Builder(this@HomeActivity).setTitle(R.string.logout_confirm_title).setMessage(R.string.confirm_logout)
-                    .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.logout) { _, _ ->
-                        SessionManager(this@HomeActivity).clear()
-                        startActivity(Intent(this@HomeActivity, LoginActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK })
-                        finish()
-                    }.show()
+
+        val avatar = view.findViewById<TextView>(R.id.tvAvatar)
+        val username = view.findViewById<TextView>(R.id.tvUsername)
+        val email = view.findViewById<TextView>(R.id.tvEmail)
+        val phone = view.findViewById<TextView>(R.id.tvPhone)
+        val accountButton = view.findViewById<Button>(R.id.btnAccount)
+
+        if (currentUser == null) {
+            // Guest user
+            avatar.text = "G"
+            username.text = "Guest"
+            email.text = "Not signed in"
+            phone.text = "Not signed in"
+
+            accountButton.text = "Log out"
+
+            accountButton.setOnClickListener {
+                startActivity(Intent(this, LoginActivity::class.java))
             }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(32) })
+
+        } else {
+            // Registered user
+            avatar.text = currentUser.username
+                .firstOrNull()?.uppercase() ?: "U"
+
+            username.text = currentUser.username
+            email.text = currentUser.email
+            phone.text = currentUser.phoneNumber
+
+            accountButton.text = getString(R.string.logout)
+
+            accountButton.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.logout_confirm_title)
+                    .setMessage(R.string.confirm_logout)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.logout) { _, _ ->
+                        SessionManager(this).clear()
+
+                        user = null
+                        userId = -1
+
+                        showProfile()
+                    }
+                    .show()
+            }
+        }
     }
+
 
     private fun sectionRoot(title: Int): LinearLayout {
         content.removeAllViews()

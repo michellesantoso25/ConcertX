@@ -1,4 +1,4 @@
-package com.example.concertx.activity
+package com.example.concertx.service
 
 import android.view.LayoutInflater
 import android.view.View
@@ -17,7 +17,9 @@ class ConcertAdapter(private var concerts: List<Concert>, private val onConcertC
         val city: TextView = view.findViewById(R.id.tvConcertCity)
         val date: TextView = view.findViewById(R.id.tvConcertDate)
     }
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_concert, parent, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
+        LayoutInflater.from(parent.context).inflate(
+            R.layout.item_concert, parent, false))
     override fun getItemCount() = concerts.size
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val concert = concerts[position]

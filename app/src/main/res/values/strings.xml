@@ -66,7 +66,7 @@
     <string name="back">Back</string>
     <string name="register_eyebrow">YOUR PASS TO THE GOOD STUFF</string>
     <string name="have_account">Already have an account?</string>
-    <string name="register_success">Registration successful, please login</string>
+    <string name="register_success">Registration successful, Please login</string>
     <string name="error_register_failed">Registration failed</string>
     <string name="error_all_fields">All fields must be filled</string>
     <string name="error_username_taken">Username is already registered</string>
@@ -88,7 +88,7 @@
     <string name="otp_sent">Code sent via SMS</string>
     <string name="error_otp_empty">OTP code must be filled</string>
     <string name="error_otp_invalid">Invalid OTP code</string>
-    <string name="error_otp_expired">OTP code has expired, please resend</string>
+    <string name="error_otp_expired">OTP code has expired, Please resend</string>
     <string name="otp_verified">Phone number verified successfully</string>
     <string name="error_sms_failed">Failed to send SMS</string>
     <string name="error_sms_permission">Allow SMS permission to receive a verification code.</string>

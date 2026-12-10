@@ -1,4 +1,4 @@
-package com.example.concertx.activity
+package com.example.concertx.service
 
 import android.view.LayoutInflater
 import android.view.View
@@ -25,7 +25,9 @@ class TransactionAdapter(
         val updateButton: View = view.findViewById(R.id.btnUpdateTransaction)
         val deleteButton: View = view.findViewById(R.id.btnDeleteTransaction)
     }
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_transaction, parent, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
+        LayoutInflater.from(parent.context).inflate(
+            R.layout.item_transaction, parent, false))
     override fun getItemCount() = rows.size
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val (transaction, concert) = rows[position]

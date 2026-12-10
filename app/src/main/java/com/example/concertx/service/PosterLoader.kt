@@ -1,5 +1,6 @@
-package com.example.concertx.activity
+package com.example.concertx.service
 
+import android.graphics.BitmapFactory
 import android.widget.ImageView
 import com.example.concertx.R
 
@@ -13,6 +14,6 @@ internal fun loadPoster(view: ImageView, path: String) {
         view.setImageResource(drawableId)
         return
     }
-    runCatching { context.assets.open(assetName).use { view.setImageBitmap(android.graphics.BitmapFactory.decodeStream(it)) } }
+    runCatching { context.assets.open(assetName).use { view.setImageBitmap(BitmapFactory.decodeStream(it)) } }
         .onFailure { view.setBackgroundColor(context.getColor(R.color.cx_concert_lany)) }
 }
