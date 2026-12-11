@@ -4,13 +4,12 @@ ConcertX adalah aplikasi Android untuk menemukan konser dan mengelola pembelian 
 
 ## Fitur
 
-- Registrasi akun dan login dengan verifikasi OTP SMS untuk akun biasa.
-- Akun admin demo lokal yang masuk tanpa OTP.
-- Daftar konser dari layanan JSON, disimpan sebagai cache lokal SQLite.
+- Registrasi akun dan login dengan verifikasi OTP melalui SMS.
+- Daftar konser dari layanan JSON (Volley), disimpan sebagai cache lokal SQLite.
 - Pencarian berdasarkan judul konser, artis, atau kota.
 - Detail konser dengan lokasi venue di Google Maps.
 - Pembelian tiket dengan validasi jumlah dan stok.
-- Melihat, memperbarui, dan menghapus transaksi.
+- Melihat, memperbarui, dan menghapus transaksi (stok konser ikut disesuaikan).
 - Profil akun dan logout.
 
 ## Persiapan
@@ -24,7 +23,7 @@ ConcertX adalah aplikasi Android untuk menemukan konser dan mengelola pembelian 
    ```
 
    Aktifkan **Maps SDK for Android** pada project Google Cloud terkait. Jangan commit atau membagikan `local.properties` maupun API key.
-4. Untuk pengiriman SMS sungguhan, jalankan aplikasi di perangkat Android yang mendukung SMS, gunakan nomor yang benar, dan izinkan permission SMS saat diminta. Emulator tidak mengirim SMS ke nomor telepon sungguhan.
+4. Untuk pengiriman SMS sungguhan, jalankan aplikasi di perangkat Android yang mendukung SMS, gunakan nomor yang benar, dan izinkan permission SMS saat diminta. Emulator tidak mengirim SMS ke nomor telepon sungguhan; pada debug build, kode OTP dapat dilihat di Logcat dengan tag `OTP`.
 
 ## Build dan jalankan dari terminal
 

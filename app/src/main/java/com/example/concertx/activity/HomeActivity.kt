@@ -98,45 +98,40 @@ class HomeActivity : AppCompatActivity() {
     private fun fetchConcerts() {
         val url = "https://gist.githubusercontent.com/axelkrnwn/31139c9cfee4aca4acee3a36907a8c7e/raw/f4be1d6783d4331363e92b1bc450bf77259ea07c/concertx.json"
         val request = JsonArrayRequest(Request.Method.GET, url, null, { payload ->
-            val items = parseConcerts(payload)
-            db.saveConcerts(items)
+            try {
+                db.saveConcerts(parseConcerts(payload))
+            } catch (e: org.json.JSONException) {
+                android.util.Log.e("ConcertX", "Format JSON tidak valid", e)
+            }
             updateConcertEmptyState()
         }, {
-            // Tampilkan cache lokal ketika koneksi/API tidak tersedia.
+            // Koneksi/API gagal: tampilkan cache lokal dari SQLite
             updateConcertEmptyState()
         })
         Volley.newRequestQueue(applicationContext).add(request)
     }
 
+    // Parse JSON array dari API. Key sesuai data JSON (camelCase),
+    // kolom sesuai tabel Concerts di ERD.
     private fun parseConcerts(array: JSONArray): List<Concert> = buildList {
-        for (index in 0 until array.length()) {
-            val item = array.optJSONObject(index) ?: continue
-            fun text(vararg keys: String): String {
-                keys.forEach { key -> if (!item.isNull(key)) return item.optString(key, "") }
-                return ""
-            }
-            fun number(vararg keys: String): Double {
-                keys.forEach { key -> if (!item.isNull(key)) return item.optDouble(key, 0.0) }
-                return 0.0
-            }
-            val city = text("City", "city")
-            val knownVenue = when (city.lowercase()) {
-                "jakarta" -> -6.2153 to 106.8036
-                "jogjakarta", "yogyakarta" -> -7.7956 to 110.3865
-                "surabaya" -> -7.2575 to 112.7521
-                else -> 0.0 to 0.0
-            }
-            val latitude = number("Latitude", "latitude", "lat").takeIf { it != 0.0 } ?: knownVenue.first
-            val longitude = number("Longitude", "longitude", "lng").takeIf { it != 0.0 } ?: knownVenue.second
-            add(Concert(
-                // Kalau JSON tidak punya ID, pakai urutan (1, 2, 3, ...) supaya ID tidak bentrok di 0
-                number("ConcertID", "concertId", "id").toInt().takeIf { it > 0 } ?: (index + 1),
-                text("Title", "title", "name"),
-                text("Artist", "artist"), text("Venue", "venue"), city,
-                latitude, longitude,
-                text("Date", "date"), number("Price", "price").toInt(), text("Image", "image", "poster", "Poster"),
-                text("Description", "description"), number("Stock", "stock", "availableStock").toInt()
-            ))
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+            add(
+                Concert(
+                    concertId = item.getInt("concertId"),
+                    title = item.getString("title"),
+                    artist = item.getString("artist"),
+                    venue = item.getString("venue"),
+                    city = item.getString("city"),
+                    latitude = item.getDouble("latitude"),
+                    longitude = item.getDouble("longitude"),
+                    date = item.getString("date"),
+                    price = item.getInt("price"),
+                    image = item.getString("image"),
+                    description = item.getString("description"),
+                    stock = item.getInt("stock")
+                )
+            )
         }
     }
 
