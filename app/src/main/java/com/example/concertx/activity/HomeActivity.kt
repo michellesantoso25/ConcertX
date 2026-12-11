@@ -179,63 +179,38 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showProfile() {
-        val view = layoutInflater.inflate(
-            R.layout.activity_profile,
-            content,
-            false
-        )
-
+        val view = layoutInflater.inflate(R.layout.activity_profile, content, false)
         content.removeAllViews()
         content.addView(view)
 
-        val currentUser = user ?: db.getUser(userId)
+        // user pasti tidak null di sini: onCreate sudah redirect ke Login kalau session tidak valid
+        val currentUser = user ?: return
 
-        val avatar = view.findViewById<TextView>(R.id.tvAvatar)
-        val username = view.findViewById<TextView>(R.id.tvUsername)
-        val email = view.findViewById<TextView>(R.id.tvEmail)
-        val phone = view.findViewById<TextView>(R.id.tvPhone)
-        val accountButton = view.findViewById<Button>(R.id.btnAccount)
+        // Data user (read-only)
+        view.findViewById<TextView>(R.id.tvAvatar).text =
+            currentUser.username.firstOrNull()?.uppercase() ?: "U"
+        view.findViewById<TextView>(R.id.tvUsername).text = currentUser.username
+        view.findViewById<TextView>(R.id.tvEmail).text = currentUser.email
+        view.findViewById<TextView>(R.id.tvPhone).text = currentUser.phoneNumber
 
-        if (currentUser == null) {
-            // Guest user
-            avatar.text = "G"
-            username.text = "Guest"
-            email.text = "Not signed in"
-            phone.text = "Not signed in"
-
-            accountButton.text = "Log out"
-
-            accountButton.setOnClickListener {
-                startActivity(Intent(this, LoginActivity::class.java))
-            }
-
-        } else {
-            // Registered user
-            avatar.text = currentUser.username
-                .firstOrNull()?.uppercase() ?: "U"
-
-            username.text = currentUser.username
-            email.text = currentUser.email
-            phone.text = currentUser.phoneNumber
-
-            accountButton.text = getString(R.string.logout)
-
-            accountButton.setOnClickListener {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.logout_confirm_title)
-                    .setMessage(R.string.confirm_logout)
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.logout) { _, _ ->
-                        SessionManager(this).clear()
-                        // Navigate to Login Page
-                        val intent = Intent(this, LoginActivity::class.java)
-                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                                Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        startActivity(intent)
-                        finish()
+        // Logout dengan dialog konfirmasi
+        val logoutButton = view.findViewById<Button>(R.id.btnAccount)
+        logoutButton.text = getString(R.string.logout)
+        logoutButton.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.logout_confirm_title)
+                .setMessage(R.string.confirm_logout)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.logout) { _, _ ->
+                    SessionManager(this).clear() // hapus session
+                    // Kembali ke Login dan bersihkan back stack
+                    val intent = Intent(this, LoginActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     }
-                    .show()
-            }
+                    startActivity(intent)
+                    finish()
+                }
+                .show()
         }
     }
 }
