@@ -2,11 +2,9 @@ package com.example.concertx.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -72,7 +70,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showHome() {
-        val view = layoutInflater.inflate(R.layout.activity_home, content, false)
+        val view = layoutInflater.inflate(R.layout.section_home, content, false)
         content.removeAllViews(); content.addView(view)
         val list = view.findViewById<RecyclerView>(R.id.rvConcerts)
         list.layoutManager = LinearLayoutManager(this)
@@ -131,7 +129,9 @@ class HomeActivity : AppCompatActivity() {
             val latitude = number("Latitude", "latitude", "lat").takeIf { it != 0.0 } ?: knownVenue.first
             val longitude = number("Longitude", "longitude", "lng").takeIf { it != 0.0 } ?: knownVenue.second
             add(Concert(
-                number("ConcertID", "concertId", "id").toInt(), text("Title", "title", "name"),
+                // Kalau JSON tidak punya ID, pakai urutan (1, 2, 3, ...) supaya ID tidak bentrok di 0
+                number("ConcertID", "concertId", "id").toInt().takeIf { it > 0 } ?: (index + 1),
+                text("Title", "title", "name"),
                 text("Artist", "artist"), text("Venue", "venue"), city,
                 latitude, longitude,
                 text("Date", "date"), number("Price", "price").toInt(), text("Image", "image", "poster", "Poster"),
@@ -141,20 +141,28 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showTransactions() {
-        val root = sectionRoot(R.string.transaction_title)
+        val view = layoutInflater.inflate(R.layout.section_transactions, content, false)
+        content.removeAllViews(); content.addView(view)
+
         val rows = db.getTransactions(userId)
-        if (rows.isEmpty()) {
-            root.addView(label(getString(R.string.transactions_empty), 16, R.color.cx_text_secondary).apply { gravity = Gravity.CENTER; setPadding(24, 48, 24, 0) })
-            return
-        }
-        val list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@HomeActivity); isNestedScrollingEnabled = false }
+        val empty = view.findViewById<TextView>(R.id.tvTransactionEmpty)
+        val list = view.findViewById<RecyclerView>(R.id.rvTransactions)
+
+        // Empty state kalau belum ada transaksi
+        empty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
+        list.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        if (rows.isEmpty()) return
+
+        list.layoutManager = LinearLayoutManager(this)
         list.adapter = TransactionAdapter(rows, { transaction, value, field ->
-            val amount = value.toIntOrNull()
+            val amount = value.trim().toIntOrNull()
             when {
                 value.isBlank() -> field.error = getString(R.string.error_quantity_required)
                 amount == null || amount <= 0 -> field.error = getString(R.string.error_quantity_invalid)
+                // false = stok tidak cukup untuk menambah jumlah tiket
+                !db.updateTransactionQuantity(transaction.transactionId, amount) ->
+                    field.error = getString(R.string.error_quantity_exceeds_stock)
                 else -> {
-                    db.updateTransactionQuantity(transaction.transactionId, amount)
                     Toast.makeText(this, R.string.transaction_updated, Toast.LENGTH_SHORT).show()
                     showTransactions()
                 }
@@ -162,12 +170,13 @@ class HomeActivity : AppCompatActivity() {
         }, { transaction ->
             AlertDialog.Builder(this).setMessage(R.string.confirm_delete_ticket)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete) { _, _ -> db.deleteTransaction(transaction.transactionId); showTransactions() }
+                .setPositiveButton(R.string.delete) { _, _ ->
+                    db.deleteTransaction(transaction.transactionId) // stok dikembalikan di sini
+                    showTransactions()
+                }
                 .show()
         })
-        root.addView(list, LinearLayout.LayoutParams(-1, -2))
     }
-
 
     private fun showProfile() {
         val view = layoutInflater.inflate(
@@ -229,21 +238,4 @@ class HomeActivity : AppCompatActivity() {
             }
         }
     }
-
-
-    private fun sectionRoot(title: Int): LinearLayout {
-        content.removeAllViews()
-        val scroll = android.widget.ScrollView(this)
-        content.addView(scroll)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(28), dp(20), dp(20)) }
-        scroll.addView(root)
-        root.addView(label(getString(title), 28, R.color.cx_text_primary, true).apply { setPadding(0, 0, 0, dp(24)) })
-        return root
-    }
-
-    private fun label(text: String, size: Int, color: Int, bold: Boolean = false) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(getColor(color));
-        if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
-    }
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }

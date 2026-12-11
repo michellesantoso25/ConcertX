@@ -11,11 +11,6 @@ import com.example.concertx.data.Transaction
 class DatabaseHelper(private val context: Context) :
     SQLiteOpenHelper(context, "ConcertX.db", null, 1) {
 
-    companion object {
-        const val ADMIN_USERNAME = "admin"
-        const val ADMIN_PASSWORD = "ConcertXAdmin2026!"
-    }
-
     // dipanggil setiap database dibuka sebagai tempat untuk mengaktifkan foreign key
     override fun onConfigure(db: SQLiteDatabase) {
         super.onConfigure(db)
@@ -42,17 +37,6 @@ class DatabaseHelper(private val context: Context) :
             put("PhoneNumber", phone)
         }
         return writableDatabase.insert("Users", null, values)
-    }
-
-    /** Create the local demo admin once so the account also works with existing databases. */
-    fun ensureAdminAccount() {
-        if (isUsernameTaken(ADMIN_USERNAME)) return
-        insertUser(
-            username = ADMIN_USERNAME,
-            password = ADMIN_PASSWORD,
-            email = "admin@concertx.local",
-            phone = "0000000000"
-        )
     }
 
     fun isUsernameTaken(username: String): Boolean {
@@ -142,8 +126,54 @@ class DatabaseHelper(private val context: Context) :
         return result
     }
 
-    fun updateTransactionQuantity(transactionId: Int, quantity: Int) = writableDatabase.execSQL("UPDATE \"Transaction\" SET Quantity=? WHERE TransactionID=?", arrayOf(quantity, transactionId))
-    fun deleteTransaction(transactionId: Int) = writableDatabase.delete("\"Transaction\"", "TransactionID=?", arrayOf(transactionId.toString()))
+    // Ambil (ConcertId, Quantity) lama dari sebuah transaksi, null kalau tidak ada
+    private fun getTransactionInfo(db: SQLiteDatabase, transactionId: Int): Pair<Int, Int>? =
+        db.rawQuery(
+            "SELECT ConcertId, Quantity FROM \"Transaction\" WHERE TransactionID = ?",
+            arrayOf(transactionId.toString())
+        ).use { c -> if (c.moveToFirst()) c.getInt(0) to c.getInt(1) else null }
+
+    // UPDATE: stok disesuaikan dengan selisih jumlah lama dan baru.
+    // Return false kalau stok tidak cukup untuk menambah jumlah tiket.
+    fun updateTransactionQuantity(transactionId: Int, newQuantity: Int): Boolean {
+        val db = writableDatabase
+        db.beginTransaction()
+        return try {
+            val (concertId, oldQuantity) = getTransactionInfo(db, transactionId) ?: return false
+            val diff = newQuantity - oldQuantity // positif = tambah tiket, negatif = kurangi tiket
+
+            // Stock - diff: kalau diff positif stok berkurang, kalau negatif stok bertambah.
+            // Syarat Stock >= diff memastikan stok tidak pernah minus.
+            val stockUpdate = db.compileStatement(
+                "UPDATE Concerts SET Stock = Stock - ? WHERE ConcertID = ? AND Stock >= ?"
+            )
+            stockUpdate.bindLong(1, diff.toLong())
+            stockUpdate.bindLong(2, concertId.toLong())
+            stockUpdate.bindLong(3, diff.toLong())
+            if (stockUpdate.executeUpdateDelete() == 0) return false
+
+            val values = ContentValues().apply { put("Quantity", newQuantity) }
+            db.update("\"Transaction\"", values, "TransactionID = ?", arrayOf(transactionId.toString()))
+            db.setTransactionSuccessful()
+            true
+        } finally { db.endTransaction() }
+    }
+
+    // DELETE: tiket dikembalikan ke stok konser sebelum transaksi dihapus
+    fun deleteTransaction(transactionId: Int): Boolean {
+        val db = writableDatabase
+        db.beginTransaction()
+        return try {
+            val (concertId, quantity) = getTransactionInfo(db, transactionId) ?: return false
+            db.execSQL(
+                "UPDATE Concerts SET Stock = Stock + ? WHERE ConcertID = ?",
+                arrayOf(quantity, concertId)
+            )
+            db.delete("\"Transaction\"", "TransactionID = ?", arrayOf(transactionId.toString()))
+            db.setTransactionSuccessful()
+            true
+        } finally { db.endTransaction() }
+    }
 
     fun purchaseTickets(userId: Int, concertId: Int, quantity: Int): Boolean {
         val db = writableDatabase

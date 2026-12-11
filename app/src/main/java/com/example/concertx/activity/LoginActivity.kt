@@ -19,7 +19,6 @@ class LoginActivity : AppCompatActivity() {
         setScreen(R.layout.activity_login)
 
         db = DatabaseHelper(this)
-        db.ensureAdminAccount()
 
         findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
 
@@ -40,16 +39,7 @@ class LoginActivity : AppCompatActivity() {
         if (password.isEmpty()) return toast(R.string.error_password_empty)
         val user = db.login(username, password) ?: return toast(R.string.error_invalid_login)
 
-        if (user.username == DatabaseHelper.ADMIN_USERNAME) {
-            com.example.concertx.SessionManager(this).saveSession(user.userId)
-            startActivity(Intent(this, HomeActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            })
-            finish()
-            return
-        }
-
-        // Akun biasa tetap verifikasi OTP sebelum memulai session.
+        // Akun verifikasi OTP sebelum memulai session.
         val intent = Intent(this, OtpActivity::class.java)
         intent.putExtra(OtpActivity.EXTRA_USER_ID, user.userId)
         startActivity(intent)
